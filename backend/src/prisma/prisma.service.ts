@@ -1,17 +1,13 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
+import { EnvironmentVariables } from '../config/env.validation';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit {
-  constructor() {
-    const connectionString = process.env.DATABASE_URL;
-
-    if (!connectionString) {
-      throw new Error(
-        'DATABASE_URL is not set. Add it to the environment or a .env file.',
-      );
-    }
+  constructor(configService: ConfigService<EnvironmentVariables, true>) {
+    const connectionString = configService.get('DATABASE_URL', { infer: true });
 
     const adapter = new PrismaPg({ connectionString });
 

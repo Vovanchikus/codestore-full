@@ -28,5 +28,25 @@ model User {
   name           String         @unique
   role           Role           @default(USER)
   refreshToken   String?
+  lastSeenAt     DateTime?
   createdAt      DateTime       @default(now())
+  sessions       AuthSession[]
+}
+
+model AuthSession {
+  id               String   @id @default(cuid())
+  userId           Int
+  refreshTokenHash String
+  userAgent        String?
+  ipAddress        String?
+  expiresAt        DateTime
+  lastActivityAt   DateTime @default(now())
+  revokedAt        DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt, expiresAt])
+  @@index([lastActivityAt])
+  @@map("auth_sessions")
 }
